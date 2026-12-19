@@ -129,7 +129,7 @@ class Palette:
 class Source:
     """One scheme of the file, for a reader that needs the names as well as
     the values: the audit checks the tint rows the primitives are named by,
-    and the two RON targets print the ref each role resolved through. The
+    and darkroom prints the ref each role resolved through. The
     primitives are the grid derived from [base], [hues] and the scheme's
     [<scheme>.tints], [.neutrals], [.ink], [.ansi] and [.selection], not a
     table of the file. `terminal` is the [hues] list, which the audit needs

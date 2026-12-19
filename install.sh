@@ -66,7 +66,6 @@ if [[ "$(uname)" == "Linux" ]]; then
     echo "copied themes into $plasma_dir and $konsole_dir"
 fi
 
-install_into_checkout catcad/ayu-graphite.ron   "$HOME/Projects/CatCad/catcad/src/look/palette"
 install_into_checkout darkroom/ayu-graphite-dark.ron  "$HOME/Projects/Darkroom/darkroom/assets"
 install_into_checkout darkroom/ayu-graphite-light.ron "$HOME/Projects/Darkroom/darkroom/assets"
 

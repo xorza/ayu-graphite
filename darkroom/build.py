@@ -44,6 +44,7 @@ On the head, a badge may sit beside any status, so no badge shares a colour
 with a status, and the mark that says what kind of node it is takes the text
 white.
 """
+from collections.abc import Iterable
 import dataclasses
 from dataclasses import dataclass
 import os
@@ -426,11 +427,49 @@ def check(values: dict, scheme: Scheme) -> None:
         f"shortcut hint ({muted}) — the menu cannot say which rows are live")
 
 
+@dataclass
+class RonEntry:
+    """One line of the RON table: the role darkroom paints with, the color it
+    gets, and the two columns of provenance behind it — the role here it came
+    from, and what that resolved to."""
+    name: str
+    value: str
+    key: str
+    note: str
+
+
+@dataclass
+class RonColumns:
+    """Column widths for the RON table, measured once so provenance reads as
+    three columns rather than as a comment trailing each value."""
+    name: int
+    value: int
+    key: int
+
+    @classmethod
+    def of(cls, entries: Iterable[RonEntry]) -> "RonColumns":
+        entries = list(entries)
+        return cls(
+            name=max(len(e.name) for e in entries) + 2,
+            # +5: the two quotes, the comma, and the two spaces before the comment.
+            value=max(len(e.value) for e in entries) + 5,
+            key=max(len(e.key) for e in entries) + 2,
+        )
+
+    def row(self, entry: RonEntry, indent: int = 4) -> str:
+        """One entry. A nameless entry is an element of a list, which carries
+        its provenance in the same columns as the table around it."""
+        head = f"{entry.name + ':':{self.name}}" if entry.name else ""
+        value = '"' + entry.value + '",'
+        return (f"{' ' * indent}{head}{value:{self.value}}"
+                f"// {entry.key:{self.key}}{entry.note}")
+
+
 def entries(values: dict, semantic: dict[str, str],
-            scheme: Scheme) -> dict[str, emit.RonEntry]:
+            scheme: Scheme) -> dict[str, RonEntry]:
     """Every flat role, with the two columns of provenance behind it."""
     def entry(role, key, note):
-        return emit.RonEntry(role, values[role], key, note)
+        return RonEntry(role, values[role], key, note)
 
     out = {role: entry(role, key, semantic[key]) for role, key in ROLE.items()}
     out.update({role: entry(role, key, f"{semantic[key]} at "
@@ -479,19 +518,19 @@ def build_darkroom(src: Source) -> str:
     check(values, src.scheme)
     table = entries(values, semantic, src.scheme)
 
-    def between_entry(field: str, wire: Between) -> emit.RonEntry:
-        return emit.RonEntry(field, wire.hexstr,
-                             f"(between {wire.left} and {wire.right})",
-                             f"{wire.row} row")
+    def between_entry(field: str, wire: Between) -> RonEntry:
+        return RonEntry(field, wire.hexstr,
+                        f"(between {wire.left} and {wire.right})",
+                        f"{wire.row} row")
 
     type_entries = [between_entry(field, float_wire) if field == "float"
-                    else emit.RonEntry(field, named[field], TYPE[field],
-                                       semantic[TYPE[field]])
+                    else RonEntry(field, named[field], TYPE[field],
+                                  semantic[TYPE[field]])
                     for field in FIELDS]
     ramp_entries = [between_entry("", wire) for wire in ramp]
     # Measured over the type table too, so a long role there keeps its
     # comment column.
-    columns = emit.RonColumns.of([*table.values(), *type_entries, *ramp_entries])
+    columns = RonColumns.of([*table.values(), *type_entries, *ramp_entries])
 
     side = SIDE[src.scheme]
     lines = [

@@ -11,7 +11,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TARGETS = ("zed", "claude", "telegram", "telegram_ios", "terminal", "ghostty",
-           "kde", "konsole", "brave", "catcad", "darkroom")
+           "kde", "konsole", "brave", "darkroom")
 
 
 def main() -> None:
