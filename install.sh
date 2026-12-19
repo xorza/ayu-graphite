@@ -5,6 +5,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 zed_dir="$HOME/.config/zed/themes"
 claude_dir="$HOME/.claude/themes"
+ghostty_dir="${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/themes"
 
 install_file() {
     local src=$1 dst=$2
@@ -29,8 +30,10 @@ install_into_checkout() {
 
 install_file "$here/zed/ayu-graphite.json"    "$zed_dir/ayu-graphite.json"
 install_file "$here/claude/ayu-graphite.json" "$claude_dir/ayu-graphite.json"
+# Ghostty names a theme by its file name, so the installed file has no extension.
+install_file "$here/ghostty/ayu-graphite.ghostty" "$ghostty_dir/Ayu Graphite"
 
-echo "copied themes into $zed_dir and $claude_dir"
+echo "copied themes into $zed_dir, $claude_dir and $ghostty_dir"
 
 # macOS Terminal.app: never `open` the .terminal file — Terminal imports it as
 # a *new* profile every time ("Ayu Graphite 1", "Ayu Graphite 2", ...). There is

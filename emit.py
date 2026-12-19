@@ -5,7 +5,7 @@ A builder still owns its own mapping and its own spelling — which role lands
 on which key, and whether that key wants `rgb(R,G,B)` or `rrggbb`, is the whole
 content of a target. What is shared here is the one hex parse under all of
 those spellings, the two formats more than one target writes, and the plumbing
-around them, so ten builders open, write and report a file the same way."""
+around them, so every builder opens, writes and reports a file the same way."""
 import json
 import os
 from collections.abc import Iterable

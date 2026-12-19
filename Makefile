@@ -1,4 +1,4 @@
-TARGETS := zed claude telegram telegram_ios terminal kde konsole brave catcad darkroom
+TARGETS := zed claude telegram telegram_ios terminal ghostty kde konsole brave catcad darkroom
 
 # The interpreter that builds the venv. macOS ships `python3` as 3.9, which
 # predates the `X | None` annotations in grid.py, so a bare `python3` is not
